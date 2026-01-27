@@ -3,6 +3,9 @@
 	"version": "1.0.0",
 	"description": "A small demo application for use in Copilot workshops.",
 	"main": "index.js",
+	"engines": {
+		"node": ">=18.0.0"
+	},
 	"scripts": {
 		"test": "jest",
 		"test:watch": "jest --watch",

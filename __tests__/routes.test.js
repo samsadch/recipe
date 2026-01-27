@@ -64,4 +64,71 @@ describe('Routes', () => {
     expect(recipe).toBeDefined();
     expect(recipe.title).toBe(newRecipe.title);
   });
+
+  test('POST /recipes/:id/delete should delete a recipe', async () => {
+    // First, create a recipe to delete
+    const newRecipe = {
+      title: 'Recipe To Delete',
+      ingredients: 'Test ingredients',
+      method: 'Test method'
+    };
+
+    await db.run(
+      'INSERT INTO recipes (title, ingredients, method) VALUES (?, ?, ?)',
+      [newRecipe.title, newRecipe.ingredients, newRecipe.method]
+    );
+
+    // Get the created recipe
+    const recipe = await db.get('SELECT * FROM recipes WHERE title = ?', [newRecipe.title]);
+    expect(recipe).toBeDefined();
+
+    // Delete the recipe
+    const response = await request(app)
+      .post(`/recipes/${recipe.id}/delete`);
+
+    expect(response.status).toBe(302); // Redirect status
+    expect(response.headers.location).toBe('/recipes');
+
+    // Verify recipe was deleted
+    const deletedRecipe = await db.get('SELECT * FROM recipes WHERE id = ?', [recipe.id]);
+    expect(deletedRecipe).toBeUndefined();
+  });
+
+  test('POST /recipes/:id/edit should update an existing recipe', async () => {
+    // First, create a recipe to update
+    const newRecipe = {
+      title: 'Recipe To Update',
+      ingredients: 'Original ingredients',
+      method: 'Original method'
+    };
+
+    await db.run(
+      'INSERT INTO recipes (title, ingredients, method) VALUES (?, ?, ?)',
+      [newRecipe.title, newRecipe.ingredients, newRecipe.method]
+    );
+
+    // Get the created recipe
+    const recipe = await db.get('SELECT * FROM recipes WHERE title = ?', [newRecipe.title]);
+    expect(recipe).toBeDefined();
+
+    // Update the recipe
+    const updatedData = {
+      title: 'Updated Recipe Title',
+      ingredients: 'Updated ingredients',
+      method: 'Updated method'
+    };
+
+    const response = await request(app)
+      .post(`/recipes/${recipe.id}/edit`)
+      .send(updatedData);
+
+    expect(response.status).toBe(302); // Redirect status
+    expect(response.headers.location).toBe(`/recipes/${recipe.id}`);
+
+    // Verify recipe was updated
+    const updatedRecipe = await db.get('SELECT * FROM recipes WHERE id = ?', [recipe.id]);
+    expect(updatedRecipe.title).toBe(updatedData.title);
+    expect(updatedRecipe.ingredients).toBe(updatedData.ingredients);
+    expect(updatedRecipe.method).toBe(updatedData.method);
+  });
 });

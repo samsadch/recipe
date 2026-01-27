@@ -21,7 +21,8 @@ async function createTables(db) {
     title TEXT NOT NULL,
     description TEXT,
     ingredients TEXT,
-    method TEXT
+    method TEXT,
+    date_added TEXT
   )`)
 }
 
